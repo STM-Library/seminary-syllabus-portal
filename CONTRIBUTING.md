@@ -15,28 +15,32 @@ We welcome contributions from **both librarians and developers**—you do not ne
 1. **Interface Translations / 介面多語系翻譯**
    * Currently supported: English (`en`), Traditional Chinese (`zh-Hant`), Simplified Chinese (`zh-Hans`), and Bahasa Melayu (`ms`).
    * We warmly welcome translations into **Bahasa Indonesia, Korean, Thai, Burmese, Tamil**, or other languages used in theological education.
-   * Simply copy an existing language file in the localization directory, translate the UI strings, and submit a Pull Request or share it via GitHub Issues.
+   * Copy an existing language dictionary entry/file in the localization module, translate the UI strings, register the new language code in `site_config.py` (`enabled_languages`), and submit a Pull Request or share the file via GitHub Issues.
 
 2. **Anonymized Sample Syllabi / 去識別化課綱範本**
-   * Every seminary formats course outlines differently. Sharing anonymized `.docx` or `.pdf` sample syllabi (with lecturer names and personal contact details removed) helps us improve our built-in rule-based bibliography parser for everyone.
+   * Every seminary formats course outlines differently. Sharing anonymized `.docx` or `.pdf` sample syllabi (with lecturer names and personal contact details removed) helps us improve our built-in rule-based bibliography parser (`bib_extract.py`) for everyone.
 
 3. **Real-World Testing & Workflow Feedback / 實機測試與流程回饋**
-   * If you deploy this portal at your institution, please share your experience in **GitHub Discussions** or report bugs in **GitHub Issues** (include your OS/Docker version, ILS type, and steps to reproduce).
+   * If you deploy this portal at your institution, please share your experience in **GitHub Discussions** or report bugs in **GitHub Issues** (include your OS/Docker version, ILS mode, `/health` status output, and steps to reproduce).
 
 ---
 
 ## Track B: Code & ILS Adapter Contributions (For Developers & IT Staff)
 ## 軌道二：程式碼與館藏系統適配器貢獻（適合開發者與資訊人員）
 
-1. **Adding New ILS Adapters / 擴充其他圖書館系統（ILS）適配器**
-   * Catalog lookup logic is decoupled inside `ils_adapter.py`.
-   * If your library uses **SLiMS (Senayan), FOLIO, Ex Libris Alma, Evergreen, or VuFind**, you can add a new self-contained adapter class following the existing interface without modifying the core database or web routes.
+1. **Adding & Refining ILS Adapters / 擴充與優化圖書館系統（ILS）適配器**
+   * Catalog lookup logic is decoupled inside `ils_adapter.py`, which already includes `koha_opac`, `koha_rest`, `sru` (compatible with **Evergreen, FOLIO, Ex Libris Alma, and Sierra**), `local_csv`, and `no_opac`.
+   * We especially welcome:
+     * **New native OPAC / REST adapters**: such as **SLiMS (Senayan)** (`slims_opac` via OPAC XML/JSON output parameters), **FOLIO** (`edge-rtac` / Inventory REST API), or **VuFind** Search API.
+     * **SRU field-mapping refinements**: real-world MARCXML / Dublin Core parsing improvements for Evergreen, Alma, Sierra, or VuFind gateways.
+   * Each adapter should be implemented as a self-contained class following the existing interface in `ils_adapter.py` without modifying core database routes.
 
 2. **General Enhancements & Bug Fixes / 功能改進與錯誤修復**
    * Fork the repository and create a feature branch (`git checkout -b feat/your-feature-name`).
-   * Keep the architecture lightweight, white-label, and easy to deploy via Docker Compose.
-   * **Zero Institutional Hardcoding:** Never include institution-specific names, URLs, API keys, or private catalog credentials in code or sample configs. Use environment variables or `site_config.py` settings instead.
-   * If your change alters the SQLite schema, include a clean, idempotent migration step in `db_migrate.py`.
+   * Keep the architecture lightweight, white-label, and easy to deploy via Docker Compose (`docker-compose.template.yml`).
+   * **Zero Institutional Hardcoding:** Never include institution-specific names, URLs, API keys, or private catalog credentials in code or sample configs. Use environment variables (`.env.example`) or dynamic settings in `site_config.py` instead.
+   * If your change alters the SQLite schema, include a clean, idempotent numbered migration script (`migrations/00X_*.sql`) compatible with `db_migrate.py`.
+   * Before opening a Pull Request, verify that your local container starts cleanly and returns `"ok": true` on the `/health` endpoint.
 
 ---
 
